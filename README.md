@@ -1,4 +1,4 @@
-# Simple TODO application 
+# Simple ToDo application 
  This is a simple nodes app built with java Scritp .
 
  ### Requirements 
