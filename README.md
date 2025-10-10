@@ -11,7 +11,7 @@
 2. Build the app
 <pre>docker build -t ToDo . </pre>
 3. Run the code
-<pre>docker run -d -p 8000:8000 todo-app:latest </pre>
+<pre>docker run -d -p 80:80 todo-app:latest </pre>
 
 # Nginx
 Install Nginx reverse proxy to make this application available
