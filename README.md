@@ -3,6 +3,8 @@
 This is a simple and **To-Do Web App** built using **HTML**, **CSS**, and **JavaScript**.  
 It allows users to add, delete, and manage tasks, and can be easily deployed using **Docker** with **Nginx**.
 
+![alt text](demo.gif)
+
 ## ⚙️ Requirements
 
 This project requires the following tools:
