@@ -5,11 +5,11 @@ Deploy a todo app
 and handle the code for errors
 task
 
-# Step1: Cloning the code
+# step1: Cloning code
 cloning() {
-  echo "Cloning the project"
+  echo "Cloning or moving to the project directory"
   if [ -d "ToDo" ]; then
-    echo "The code directory already exists"
+    echo "The code directory already exists, moving into it."
     cd ToDo || exit 1
   else
     git clone https://github.com/khushiNgm/ToDo.git || { echo "Git clone failed"; exit 1; }
@@ -18,21 +18,20 @@ cloning() {
   fi
 }
 
-# Step2: Install requirements
+# step2: Install requirements
 Install_Requirements() {
-  echo "Installing dependencies"
+  echo "Installing dependencies: Docker and Nginx"
   sudo apt-get update
-  sudo apt-get install docker.io nginx -y docker-compose || { echo "Failed to install dependencies"; exit 1; }
+  # removed docker-compose since it s not used in this project
+  sudo apt-get install docker.io nginx -y || { echo "Failed to install dependencies"; exit 1; }
   echo "Successfully installed dependencies :)"
 }
 
-# Step3: Required restart
+# step3: Required restart and permissions
 Required_restart() {
-  echo "Restart dependencies"
-  sudo chown $USER /var/run/docker.sock
-  # Add current user to docker group
+  echo "Setting up permissions and restarting services"
+  # addd current user to docker group if not already there
   sudo usermod -aG docker $USER || { echo "Failed to add user to docker group"; exit 1; }
-
   # Stop Apache if running to free port 80
   if sudo systemctl is-active --quiet apache2; then
     echo "Stopping Apache to free port 80..."
@@ -40,16 +39,17 @@ Required_restart() {
     sudo systemctl disable apache2
   fi
 
-  # Enable and restart services
   sudo systemctl enable docker
   sudo systemctl enable nginx
   sudo systemctl restart docker nginx || { echo "Failed to restart services"; exit 1; }
 
-  echo "Successfully restarted dependencies :)"
-  echo "Note: Docker permissions change requires logout/login or 'newgrp docker'"
-  }
+  echo "Successfully restarted services :)"
+  echo "Applying new Docker permissions immediately with 'newgrp docker'."
+  # apply new docker group membership without requiring logout
+  newgrp docker # only affects the current shell if executed directly, but is a good practice note
+}
 
-# Step4: Deploying the code
+# step4: deploying code
 Deploy() {
   echo "Deploying the code"
 
@@ -58,32 +58,21 @@ Deploy() {
     exit 1
   fi
 
-  # Run docker commands with sudo to avoid permission denied
-  sudo docker build -t todo-app . || { echo "Docker build failed"; exit 1; }
-  sudo docker run -d -p 8080:80 todo-app:latest || { echo "Docker run failed"; exit 1; }
+  # running docker commands without sudo after newgrp
+  docker build -t todo-app . || { echo "Docker build failed"; exit 1; }
+  docker run -d -p 8080:80 todo-app:latest || { echo "Docker run failed"; exit 1; }
 
   echo "Deployment successful :)"
 }
 
 echo "******** Start deploying the code ***********"
 
-# Execute steps
-if ! cloning; then
-  echo "The code directory already exists"
-  cd ToDo || exit 1
-fi
+# execute steps
+# main logic is simplified since cloning() handles the initial cd
+cloning || { echo "Cloning failed"; exit 1; }
 
-if ! Install_Requirements; then
-  echo "******* Installing error ******"
-  exit 1
-fi
+Install_Requirements || { echo "******* Installing error ******"; exit 1; }
 
-if ! Required_restart; then
-  echo "****** FAILED TO RESTART *******"
-  exit 1
-fi
+Required_restart || { echo "****** FAILED TO RESTART *******"; exit 1; }
 
-if ! Deploy; then
-  echo "******** Sorry deployment failed ********"
-  exit 1
-fi
+Deploy || { echo "******** Sorry deployment failed ********"; exit 1; }

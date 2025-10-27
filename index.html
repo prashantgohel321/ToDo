@@ -3,25 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>toDo-list</title>
+    <title>Awesome To-Do List</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    
+    <link rel="icon" type="image/png" href="icon.png"> 
     <link rel="stylesheet" href="index.css">
 </head>
 <body>
-        <div class="toDo">
-        <h1>To-Do List</h1>
+    <div class="toDo">
+        <h1>
+            <img src="icon.png" alt="To Do Icon" class="header-icon">
+            Task Manager
+        </h1>
+        
         <div id="box">
-            <input type="text" placeholder="Enter your text" id="input-box">
-            <button onclick="addTask()">Add Task</button>
+            <input type="text" placeholder="Add a new task..." id="input-box" aria-label="New task input">
+            <button onclick="addTask()" aria-label="Add new task">Add</button>
         </div>
-    <ul id="list-container">
-     <!--
-     <li class="checked">task</li>
-        <li>task</li>
-        <li>task</li>
-        <li>task</li>
-    -->   
-         
-    </ul>
+
+        <ul id="list-container">
+        </ul>
+   
+    </div>
    <script src="index.js"></script> 
 </body>
 </html>
